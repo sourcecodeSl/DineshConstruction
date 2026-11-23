@@ -1530,6 +1530,7 @@ jQuery(document).ready(function () {
           togglePaymentDetails();
 
           $("#create").hide();
+          $("#generate_gatepass_wrap").hide();
           $("#cancel-bill-alert").remove();
 
           var isRented = ["rented", "rent", "active"].includes(statusText);
@@ -2367,6 +2368,8 @@ jQuery(document).ready(function () {
 
     var formData = new FormData($("#form-data")[0]);
     formData.append("create", true);
+    // Gate pass (GIN) is generated only when the user ticks "Generate GIN"
+    formData.set("generate_gatepass", $("#generate_gatepass").is(":checked") ? "1" : "0");
     // Explicitly handle checkbox if needed or ensure form-data has it
     if ($("#is_branch_exchange").is(":checked")) {
       formData.set("is_branch_exchange", "1");
@@ -2620,6 +2623,8 @@ jQuery(document).ready(function () {
     rentItems = [];
     updateItemsTable();
     $("#create").show();
+    $("#generate_gatepass_wrap").show();
+    $("#generate_gatepass").prop("checked", false);
     $("#update").show();
     $("#print").hide();
     $("#return-all").hide();

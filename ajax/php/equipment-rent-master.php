@@ -220,9 +220,11 @@ if (isset($_POST['create'])) {
             }
         }
 
-        // Auto-generate the gate pass for this bill (printed as page 2 of the invoice)
-        $issuedByUser = isset($_SESSION['id']) ? new User($_SESSION['id']) : null;
-        Gatepass::autoCreateForRent($rent_id, $issuedByUser->name ?? '');
+        // Generate the gate pass (GIN) only when the user ticked "Generate GIN" (printed as page 2 of the invoice)
+        if (($_POST['generate_gatepass'] ?? '0') === '1') {
+            $issuedByUser = isset($_SESSION['id']) ? new User($_SESSION['id']) : null;
+            Gatepass::autoCreateForRent($rent_id, $issuedByUser->name ?? '');
+        }
 
         // Return next transport code
         $TD_DUMMY = new TransportDetail(null);

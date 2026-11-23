@@ -96,6 +96,13 @@ $bill_number = $lastId + 1;
                                 <i class="uil uil-save me-1"></i> Save
                             </a>
 
+                            <div class="form-check mb-0 ms-1 me-2" id="generate_gatepass_wrap">
+                                <input class="form-check-input" type="checkbox" id="generate_gatepass" value="1">
+                                <label class="form-check-label fw-bold" for="generate_gatepass">
+                                    Generate GIN
+                                </label>
+                            </div>
+
                             <a href="#" class="btn btn-warning" id="update">
                                 <i class="uil uil-edit me-1"></i> Update
                             </a>

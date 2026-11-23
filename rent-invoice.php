@@ -172,12 +172,12 @@ $savedPrintedAt = $isReturnInvoice ? $EQUIPMENT_RENT->return_printed_at : $EQUIP
 $printedAt = !empty($savedPrintedAt) ? $savedPrintedAt : date('Y-m-d H:i:s');
 
 // Gate pass(es) printed on the next A4 page of a rent invoice.
-// Auto-create one for any billed items not yet covered (older bills / items added after save).
+// Only gate passes that already exist are shown — none are created here
+// (a GIN is generated only when "Generate GIN" is ticked on save, or from the Gate Pass page).
 // Not shown on return invoices, cancelled bills or the customer's WhatsApp link.
 $invoiceGatepasses = [];
 $isWhatsAppView = ($_GET['wa'] ?? '') === '1';
 if (!$isReturnInvoice && empty($EQUIPMENT_RENT->is_cancelled) && !$isWhatsAppView) {
-    Gatepass::autoCreateForRent($EQUIPMENT_RENT->id, $US->name ?? '');
     $gatepassRows = array_reverse((new Gatepass())->getByInvoiceId($EQUIPMENT_RENT->id)); // oldest first
     foreach ($gatepassRows as $gpRow) {
         $invoiceGatepasses[] = new Gatepass($gpRow['id']);
