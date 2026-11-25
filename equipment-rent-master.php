@@ -1643,7 +1643,7 @@ $bill_number = $lastId + 1;
     <!-- include main js  -->
     <?php include 'main-js.php' ?>
 
-    <script src="ajax/js/equipment-rent-master.js"></script>
+    <script src="ajax/js/equipment-rent-master.js?v=<?php echo filemtime(__DIR__ . '/ajax/js/equipment-rent-master.js'); ?>"></script>
     <script src="ajax/js/equipment-rent-return.js"></script>
 
     <!-- Page Preloader Script -->
