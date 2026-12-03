@@ -584,6 +584,27 @@ $bill_number = $lastId + 1;
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
+                                                                    <td class="text-start fw-medium">Cash Received (Customer Pays):
+                                                                    </td>
+                                                                    <td class="text-end">
+                                                                        <input type="text"
+                                                                            class="form-control form-control-sm text-end"
+                                                                            id="cash_received" placeholder="0.00"
+                                                                            autocomplete="off"
+                                                                            style="max-width: 120px; display: inline-block;">
+                                                                    </td>
+                                                                </tr>
+                                                                <tr class="border-bottom">
+                                                                    <td class="text-start fw-medium" id="cash_balance_label">Balance:
+                                                                    </td>
+                                                                    <td class="text-end">
+                                                                        <input type="text"
+                                                                            class="form-control form-control-sm text-end fw-bold"
+                                                                            id="cash_balance" value="0.00" readonly
+                                                                            style="max-width: 120px; display: inline-block;">
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
                                                                     <td class="text-start fw-medium">Customer Refund Balance:
                                                                     </td>
                                                                     <td class="text-end">

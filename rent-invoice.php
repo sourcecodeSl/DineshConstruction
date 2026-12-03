@@ -999,14 +999,30 @@ if (!empty($customerMobile)) {
                                 <td class="summary-label">Transport:</td>
                                 <td class="summary-value"><?php echo number_format($transport_amount, 2); ?></td>
                             </tr>
+                            <?php if (!$isReturnInvoice): ?>
+                            <?php
+                            // Rent bill: Total, then the cash the customer handed over and the balance
+                            $cashReceived = floatval($EQUIPMENT_RENT->cash_received ?? 0);
+                            $cashBalance = $cashReceived - $net_amount;
+                            ?>
+                            <tr style="border-top: 1px solid #000;">
+                                <td class="summary-label fw-bold">Total Amount:</td>
+                                <td class="summary-value fw-bold"><?php echo number_format($net_amount, 2); ?></td>
+                            </tr>
+                            <?php if ($cashReceived > 0): ?>
+                            <tr>
+                                <td class="summary-label">Customer Paid:</td>
+                                <td class="summary-value"><?php echo number_format($cashReceived, 2); ?></td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label fw-bold"><?php echo $cashBalance >= 0 ? 'Balance Returned:' : 'Balance to Pay:'; ?></td>
+                                <td class="summary-value fw-bold"><?php echo number_format(abs($cashBalance), 2); ?></td>
+                            </tr>
+                            <?php endif; ?>
+                            <?php else: ?>
                             <tr>
                                 <td class="summary-label">Total Rental Amount:</td>
                                 <td class="summary-value"><?php echo number_format($hire_amount + $transport_amount + $total_extra_charges, 2); ?></td>
-                            </tr>
-                            <?php if (!$isReturnInvoice): ?>
-                            <tr>
-                                <td class="summary-label fw-bold">Total Amount (Rental + Deposit):</td>
-                                <td class="summary-value fw-bold"><?php echo number_format($net_amount, 2); ?></td>
                             </tr>
                             <?php endif; ?>
                             <?php if ($total_repair_cost > 0): ?>
@@ -1015,6 +1031,7 @@ if (!empty($customerMobile)) {
                                 <td class="summary-value">-<?php echo number_format($total_repair_cost, 2); ?></td>
                             </tr>
                             <?php endif; ?>
+                            <?php if ($isReturnInvoice): ?>
                             <tr>
                                 <td class="summary-label">Total Paid by Customer:</td>
                                 <td class="summary-value"><?php echo number_format($total_customer_paid, 2); ?></td>
@@ -1037,6 +1054,7 @@ if (!empty($customerMobile)) {
                                     </div>
                                 </td>
                             </tr>
+                            <?php endif; ?>
                             <?php if (floatval($CUSTOMER_MASTER->rent_outstanding ?? 0) > 0): ?>
                             <tr>
                                 <td class="summary-label">Customer Rent Outstanding:</td>

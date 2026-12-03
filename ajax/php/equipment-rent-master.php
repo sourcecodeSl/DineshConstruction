@@ -142,6 +142,8 @@ if (isset($_POST['create'])) {
     $rent_id = $EQUIPMENT_RENT->create();
 
     if ($rent_id) {
+        EquipmentRent::saveCashReceived($rent_id, $_POST['cash_received'] ?? 0);
+
         // Create rent items
         foreach ($items as $item) {
             // Deposit sent from UI as per-day value; multiply by qty to store total for the item
@@ -419,6 +421,9 @@ if (isset($_POST['update'])) {
 
     $res = $EQUIPMENT_RENT->update();
     $EQUIPMENT_RENT->updateTotalItems();
+    if (isset($_POST['cash_received'])) {
+        EquipmentRent::saveCashReceived($EQUIPMENT_RENT->id, $_POST['cash_received']);
+    }
 
     // Sync transport details
     $transportDetails = json_decode($_POST['transport_details'] ?? '[]', true);
@@ -678,6 +683,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_rent_details') {
                 "workplace_address" => $EQUIPMENT_RENT->workplace_address,
                 "transport_cost" => $EQUIPMENT_RENT->transport_cost,
                 "deposit_total" => $EQUIPMENT_RENT->deposit_total,
+                "cash_received" => $EQUIPMENT_RENT->cash_received ?? 0,
                 "refund_balance" => $refundBalance,
                 "payment_type_id" => $EQUIPMENT_RENT->payment_type_id,
                 "payment_type_name" => $paymentTypeName,

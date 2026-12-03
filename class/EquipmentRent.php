@@ -18,6 +18,7 @@ class EquipmentRent
     public $workplace_address;
     public $transport_cost;
     public $deposit_total;
+    public $cash_received;
     public $payment_type_id;
     public $total_rent_amount;
     public $total_items;
@@ -57,6 +58,7 @@ class EquipmentRent
                 $this->quantity = $result['quantity'] ?? 0;
                 $this->transport_cost = $result['transport_cost'] ?? 0;
                 $this->deposit_total = $result['deposit_total'] ?? 0;
+                $this->cash_received = $result['cash_received'] ?? 0;
                 $this->payment_type_id = $result['payment_type_id'] ?? null;
                 $this->total_rent_amount = $result['total_rent_amount'] ?? 0;
                 $this->remark = $result['remark'];
@@ -77,6 +79,38 @@ class EquipmentRent
                 $this->return_printed_at = $result['return_printed_at'] ?? null;
             }
         }
+    }
+
+    private static $cashReceivedColumnChecked = false;
+    private static $hasCashReceivedColumn = false;
+
+    // Adds the cash_received column on first use so no manual migration is needed
+    public static function ensureCashReceivedColumn()
+    {
+        if (self::$cashReceivedColumnChecked) {
+            return self::$hasCashReceivedColumn;
+        }
+        self::$cashReceivedColumnChecked = true;
+        $db = Database::getInstance();
+        $result = $db->readQuery("SHOW COLUMNS FROM `equipment_rent` LIKE 'cash_received'");
+        if ($result && mysqli_num_rows($result) > 0) {
+            self::$hasCashReceivedColumn = true;
+            return true;
+        }
+        $altered = @mysqli_query($db->DB_CON, "ALTER TABLE `equipment_rent` ADD COLUMN `cash_received` DECIMAL(15,2) NOT NULL DEFAULT 0.00 AFTER `deposit_total`");
+        self::$hasCashReceivedColumn = (bool) $altered;
+        return self::$hasCashReceivedColumn;
+    }
+
+    // Cash the customer handed over when taking the equipment (used for balance / change on the invoice)
+    public static function saveCashReceived($id, $amount)
+    {
+        if (!self::ensureCashReceivedColumn()) {
+            return false;
+        }
+        $db = Database::getInstance();
+        $amount = round((float) $amount, 2);
+        return $db->readQuery("UPDATE `equipment_rent` SET `cash_received` = '$amount' WHERE `id` = " . (int) $id);
     }
 
     public function create()
@@ -248,6 +282,7 @@ class EquipmentRent
             $this->quantity = $result['quantity'];
             $this->transport_cost = $result['transport_cost'];
             $this->deposit_total = $result['deposit_total'];
+            $this->cash_received = $result['cash_received'] ?? 0;
             $this->payment_type_id = $result['payment_type_id'] ?? null;
             $this->cheque_number = $result['cheque_number'] ?? null;
             $this->cheque_date = $result['cheque_date'] ?? null;

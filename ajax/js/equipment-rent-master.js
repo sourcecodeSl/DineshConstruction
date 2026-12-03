@@ -1089,11 +1089,43 @@ jQuery(document).ready(function () {
 
     $("#summary_sub_total").text(formatAmount(subTotal));
     $("#summary_grand_total").text(formatAmount(grandTotal));
+    updateCashBalance();
+  }
+
+  // Cash received vs total: show the remaining balance (or change to give back)
+  function updateCashBalance() {
+    var grandTotal = parseAmount($("#summary_grand_total").text());
+    var cashRaw = $("#cash_received").val();
+    var cash = parseAmount(cashRaw);
+    var balance = grandTotal - cash;
+    var $bal = $("#cash_balance");
+    $bal.removeClass("text-danger text-success");
+    if (!cashRaw || cash === 0) {
+      $("#cash_balance_label").text("Balance:");
+      $bal.val(formatAmount(grandTotal));
+    } else if (balance > 0) {
+      $("#cash_balance_label").text("Balance (Still to Pay):");
+      $bal.val(formatAmount(balance)).addClass("text-danger");
+    } else {
+      $("#cash_balance_label").text("Balance (Change to Return):");
+      $bal.val(formatAmount(Math.abs(balance))).addClass("text-success");
+    }
   }
 
   // Update totals when transport cost or deposit changes
   $("#transport_cost, #custom_deposit").on("change keyup", function () {
     updateTotalsSummary();
+  });
+
+  $("#cash_received").on("input", function () {
+    $(this).val(formatMoneyLive($(this).val()));
+    updateCashBalance();
+  });
+
+  $("#cash_received").on("blur", function () {
+    if ($(this).val() === "") return;
+    $(this).val(formatAmount(parseAmount($(this).val())));
+    updateCashBalance();
   });
 
   function formatMoneyLive(raw) {
@@ -1333,6 +1365,8 @@ jQuery(document).ready(function () {
           $("#workplace_address").val(rent.workplace_address || "");
           $("#transport_cost").val(formatAmount(rent.transport_cost || 0));
           $("#custom_deposit").val(formatAmount(rent.deposit_total || 0));
+          var savedCash = parseFloat(rent.cash_received || 0);
+          $("#cash_received").val(savedCash > 0 ? formatAmount(savedCash) : "");
           updateTotalsSummary();
           // Show manage deposits button for existing rents
           $("#btn-manage-deposits").show();
@@ -2382,6 +2416,7 @@ jQuery(document).ready(function () {
     formData.delete("received_date");
     formData.append("transport_cost", parseAmount($("#transport_cost").val()) || 0);
     formData.append("custom_deposit", parseAmount($("#custom_deposit").val()) || 0);
+    formData.append("cash_received", parseAmount($("#cash_received").val()) || 0);
 
     $.ajax({
       url: "ajax/php/equipment-rent-master.php",
@@ -2522,6 +2557,7 @@ jQuery(document).ready(function () {
     formData.delete("received_date");
     formData.append("transport_cost", parseAmount($("#transport_cost").val()) || 0);
     formData.append("custom_deposit", parseAmount($("#custom_deposit").val()) || 0);
+    formData.append("cash_received", parseAmount($("#cash_received").val()) || 0);
 
     $.ajax({
       url: "ajax/php/equipment-rent-master.php",
@@ -2599,6 +2635,8 @@ jQuery(document).ready(function () {
     $("#transport_cost").val("");
     $("#custom_deposit").val("");
     $("#summary_grand_total").text("0.00");
+    $("#cash_received").val("");
+    updateCashBalance();
     $("#transport_cost").prop("readonly", false); // allow manual transport cost entry
     $("#custom_deposit").prop("readonly", false); // allow manual input for new rent
     $("#btn-manage-deposits").hide();
