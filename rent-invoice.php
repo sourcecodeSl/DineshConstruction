@@ -832,7 +832,10 @@ if (!empty($customerMobile)) {
                                     <?php
                                         $billQty = isset($item['bill_qty']) ? (float)$item['bill_qty'] : (float)($item['quantity'] ?? 0);
                                         $key = $item['equipment_id'] . '_' . ($item['sub_equipment_id'] ?? 'NULL');
-                                        $issuedQty = isset($issuedMap[$key]) ? (float)$issuedMap[$key] : 0;
+                                        // No issue note recorded for this bill: items are handed over with the bill, so issued = bill qty
+                                        $issuedQty = empty($issuedMap)
+                                            ? $billQty
+                                            : (isset($issuedMap[$key]) ? (float)$issuedMap[$key] : 0);
                                     ?>
                                     <td class="text-center"><?php echo intval($billQty); ?></td>
                                     <td class="text-center"><?php echo intval($issuedQty); ?></td>

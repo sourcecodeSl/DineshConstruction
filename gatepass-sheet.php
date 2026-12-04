@@ -35,6 +35,10 @@ if (!function_exists('renderGatepassStyles')) {
             .gp-sheet .gp-manager { text-align: right; margin-top: 25px; padding-right: 40px; }
             .gp-sheet .gp-manager-line { display: inline-block; width: 200px; border-bottom: 2px dotted #888; margin-bottom: 5px; }
             .gp-sheet .gp-manager-label { display: block; width: 200px; text-align: center; font-weight: bold; font-size: 12px; margin-left: auto; }
+            .gp-sheet .gp-ack { display: flex; gap: 20px; margin-top: 15px; }
+            .gp-sheet .gp-ack-box { flex: 1; border: 1px solid #555; border-radius: 8px; padding: 10px 12px; }
+            .gp-sheet .gp-ack-text { font-size: 12px; margin-bottom: 12px; color: #000; }
+            .gp-sheet .gp-ack-box .gp-row { margin-bottom: 14px; }
             @media print {
                 .gp-sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             }
@@ -135,6 +139,33 @@ if (!function_exists('renderGatepassSheet')) {
                 <div class="gp-manager">
                     <span class="gp-manager-line"></span>
                     <span class="gp-manager-label">කළමනාකරු</span>
+                </div>
+
+                <div class="gp-ack">
+                    <div class="gp-ack-box">
+                        <div class="gp-sign-title">උපකරණ ලබාගන්නාගේ</div>
+                        <div class="gp-ack-text">ඉහත සඳහන් උපකරණ පරීක්ෂා කර ලබාගත්තෙමි.</div>
+                        <div class="gp-row">
+                            <div class="gp-label">නම :</div>
+                            <div class="gp-value"></div>
+                        </div>
+                        <div class="gp-row">
+                            <div class="gp-label">අත්සන :</div>
+                            <div class="gp-value"></div>
+                        </div>
+                    </div>
+                    <div class="gp-ack-box">
+                        <div class="gp-sign-title">ආයතනය වෙනුවෙන්</div>
+                        <div class="gp-ack-text">ඉහත සඳහන් උපකරණ පරීක්ෂා කර ලබාගත්තෙමි.</div>
+                        <div class="gp-row">
+                            <div class="gp-label">නම :</div>
+                            <div class="gp-value"></div>
+                        </div>
+                        <div class="gp-row">
+                            <div class="gp-label">අත්සන :</div>
+                            <div class="gp-value"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
